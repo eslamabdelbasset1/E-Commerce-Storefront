@@ -3,17 +3,13 @@ import axios from 'axios'
 // Create axios instance with proper configuration for Laravel Sanctum
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
-    withCredentials: true,
+    // withCredentials: true,
     headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest'
     }
 })
-
-async function getCsrfCookie() {
-    return api.get('/sanctum/csrf-cookie')
-}
 
 // Request interceptor to add auth token
 api.interceptors.request.use(
@@ -43,4 +39,4 @@ api.interceptors.response.use(
     }
 )
 
-export { api, getCsrfCookie }
+export { api }

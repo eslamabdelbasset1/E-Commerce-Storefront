@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,54 +28,54 @@ class Order extends Model
     // Status management methods
     public function markAsPending()
     {
-        $this->update(['status' => 'pending']);
+        $this->update(['status' => OrderStatus::PENDING->value]);
         return $this;
     }
 
     public function markAsProcessing()
     {
-        $this->update(['status' => 'processing']);
+        $this->update(['status' => OrderStatus::PROCESSING->value]);
         return $this;
     }
 
     public function markAsShipped()
     {
-        $this->update(['status' => 'shipped']);
+        $this->update(['status' => OrderStatus::SHIPPED->value]);
         return $this;
     }
 
     public function markAsDelivered()
     {
-        $this->update(['status' => 'delivered']);
+        $this->update(['status' => OrderStatus::DELIVERED->value]);
         return $this;
     }
 
     public function markAsCompleted()
     {
-        $this->update(['status' => 'completed']);
+        $this->update(['status' => OrderStatus::COMPLETED->value]);
         return $this;
     }
 
     public function markAsCancelled()
     {
-        $this->update(['status' => 'cancelled']);
+        $this->update(['status' => OrderStatus::CANCELLED->value]);
         return $this;
     }
 
     public function canBeCancelled()
     {
-        return in_array($this->status, ['pending', 'processing']);
+        return in_array($this->status, [OrderStatus::PENDING->value, OrderStatus::PROCESSING->value]);
     }
 
     public function canUpdateStatus($newStatus)
     {
         $statusFlow = [
-            'pending' => ['processing', 'cancelled'],
-            'processing' => ['shipped', 'cancelled'],
-            'shipped' => ['delivered'],
-            'delivered' => ['completed'],
-            'completed' => [],
-            'cancelled' => [],
+            OrderStatus::PENDING->value => [OrderStatus::PROCESSING->value, OrderStatus::CANCELLED->value],
+            OrderStatus::PROCESSING->value => [OrderStatus::SHIPPED->value,  OrderStatus::CANCELLED->value],
+            OrderStatus::SHIPPED->value => [OrderStatus::DELIVERED->value],
+            OrderStatus::DELIVERED->value => [OrderStatus::COMPLETED->value],
+            OrderStatus::COMPLETED->value => [],
+            OrderStatus::CANCELLED->value => [],
         ];
 
         return in_array($newStatus, $statusFlow[$this->status] ?? []);

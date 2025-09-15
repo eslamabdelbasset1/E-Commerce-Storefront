@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,9 +16,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->decimal('total_price', 10, 2);
-            $table
-                ->enum('status', ['cart', 'pending', 'processing','shipped','delivered', 'completed', 'cancelled'])
-                ->default('cart');
+            $table->enum('status', OrderStatus::values())->default(OrderStatus::CART->value);
             $table->text('shipping_address');
             $table->string('shipping_phone')->nullable();
             $table->timestamps();

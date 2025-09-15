@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
@@ -18,7 +19,7 @@ class OrderController extends Controller
         $query = Order::with(['user', 'items.product']);
 
         // Filter by status
-        if ($request->has('status')) {
+        if ($request->input('status')) {
             $query->where('status', $request->status);
         }
 
@@ -65,7 +66,7 @@ class OrderController extends Controller
         ]);
 
         $request->validate([
-            'status' => ['required', Rule::in(['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'])]
+            'status' => ['required', Rule::in(OrderStatus::values())],
         ]);
 
         if (!$order->canUpdateStatus($request->status)) {
@@ -75,19 +76,19 @@ class OrderController extends Controller
         }
 
         switch ($request->status) {
-            case 'processing':
+            case OrderStatus::PROCESSING->value:
                 $order->markAsProcessing();
                 break;
-            case 'shipped':
+            case OrderStatus::SHIPPED->value:
                 $order->markAsShipped();
                 break;
-            case 'delivered':
+            case OrderStatus::DELIVERED->value:
                 $order->markAsDelivered();
                 break;
-            case 'completed':
+            case OrderStatus::COMPLETED->value:
                 $order->markAsCompleted();
                 break;
-            case 'cancelled':
+            case OrderStatus::CANCELLED->value:
                 $order->markAsCancelled();
                 break;
             default:
@@ -108,10 +109,10 @@ class OrderController extends Controller
     public function statistics()
     {
         $totalOrders = Order::count();
-        $pendingOrders = Order::where('status', 'pending')->count();
-        $processingOrders = Order::where('status', 'processing')->count();
-        $completedOrders = Order::where('status', 'completed')->count();
-        $revenue = Order::where('status', 'completed')->sum('total_price');
+        $pendingOrders = Order::where('status', OrderStatus::PENDING->value)->count();
+        $processingOrders = Order::where('status', OrderStatus::PROCESSING->value)->count();
+        $completedOrders = Order::where('status', OrderStatus::COMPLETED->value)->count();
+        $revenue = Order::where('status', OrderStatus::COMPLETED->value)->sum('total_price');
 
         return response()->json([
             'total_orders' => $totalOrders,

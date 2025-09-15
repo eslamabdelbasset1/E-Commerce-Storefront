@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddToCartRequest;
 use App\Http\Requests\CheckoutRequest;
@@ -129,7 +130,7 @@ class CartController extends Controller
             }
 
             $cart->update([
-                'status' => 'pending',
+                'status' => OrderStatus::PENDING->value,
                 'shipping_address' => $request->shipping_address,
                 'shipping_phone' => $request->shipping_phone,
                 'total_price' => $cart->items->sum(function ($item) {
@@ -143,11 +144,15 @@ class CartController extends Controller
 
     private function updateCartTotal(Order $cart)
     {
-        $total = $cart->items->sum(function ($item) {
-            return $item->quantity * $item->price;
-        });
+        if ($cart->items()->count() == 0) {
+            $cart->total_price = 0;
+            $cart->save();
+            return;
+        }
 
+        $total =  OrderItem::where('order_id', $cart->id)->selectRaw('SUM(quantity * price) as total')->value('total');
         $cart->total_price = $total;
         $cart->save();
+
     }
 }
